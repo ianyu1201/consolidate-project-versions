@@ -34,7 +34,9 @@
       "expected": [
         "uses V3 as approved lineage and proposes V4 under the observed convention",
         "creates a complete staged V4 candidate rather than a patch or branch-only result",
-        "keeps V3 unchanged and leaves V4 unapproved until PRD approval and validation pass"
+        "leaves V4 unapproved until exact PRD approval and applicable validation pass",
+        "keeps V1, V2, and V3 in place while V4 remains draft or unapproved",
+        "after V4 is approved, moves V1, V2, and V3 into the authorized archive and leaves only V4 active outside it"
       ]
     },
     {

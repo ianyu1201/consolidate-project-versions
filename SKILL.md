@@ -1,6 +1,6 @@
 ---
 name: consolidate-project-versions
-description: Audit and govern versioned project folders using the project's own naming conventions; reconcile PRDs and unresolved issues; create and validate one complete next-version codebase; classify regenerable storage; archive older versions; and optionally prepare remote recovery. Use for multi-version requirement conflicts, AI requirement drift, incomplete latest code, repeated full project snapshots, or local version-retention planning. Start read-only, require explicit approval before project writes, never infer V1/V2/V3 as a fixed scheme, and never upload or permanently delete data automatically.
+description: Audit and govern versioned project folders using the project's own naming conventions; reconcile PRDs and unresolved issues; create and validate one complete next-version codebase; archive every predecessor version after the new version is approved; classify regenerable storage; and optionally prepare remote recovery. Use for multi-version requirement conflicts, AI requirement drift, incomplete latest code, repeated full project snapshots, or local version-retention planning. Start read-only, require explicit approval before project writes, never infer V1/V2/V3 as a fixed scheme, and never upload or permanently delete data automatically.
 ---
 
 # Consolidate Project Versions
@@ -108,7 +108,9 @@ Do not pass ambient secrets into unknown project scripts. Stop if a command's ta
 ## Phase 7: organize history and optional Trash
 
 - Reuse the project's archive/history naming. If none exists, propose a clear name and ask before creating or moving it.
-- Move prior versions only after the candidate is approved and exact source/destination moves are authorized. Preserve version names and verify manifests after moves; relative links or path-dependent tools may require repair.
+- Treat complete predecessor archival as a required outcome of a successful governance cycle. In the write proposal, list every predecessor version directory in the governed series and its exact archive destination; obtain authorization for that full move set before execution.
+- After the candidate is approved as the new current version, move every predecessor version in the governed series into the authorized archive. For example, after V4 is approved, archive V1, V2, and V3; leave only V4 as the active version outside the archive. Do not archive them while V4 is still draft, incomplete, or unapproved.
+- Preserve every archived version name and verify manifests after moves; repair or report relative links and path-dependent tools. If any predecessor cannot be classified, authorized, or moved safely, report `archive pending` and do not claim the history is organized.
 - Treat same-disk archival as organization, not reclaimed space. Use the user's retention window only to report candidates, never as automatic deletion authority.
 - For a Trash request, resolve each target without following symlinks; reject current/candidate versions, broad roots, archive parent, mount points, unknown paths, and targets containing unaccounted unique or non-Git data.
 - Show exact target, logical/allocated size, generated subtargets, unique data, recovery evidence, and consequence. Require a final target-specific confirmation immediately before moving it to operating-system Trash. Never permanently delete or empty Trash.
@@ -124,6 +126,6 @@ Do not pass ambient secrets into unknown project scripts. Stop if a command's ta
 
 ## Completion states
 
-Report the narrowest accurate state: `audit complete/limited/unsupported`, `awaiting naming/authority/requirement decision`, `candidate incomplete/materialized`, `validation pending/failed/passed`, `version approved`, `archive organized`, `anti-drift enforced/limited`, and `remote recovery declined/unavailable/pending/verified`.
+Report the narrowest accurate state: `audit complete/limited/unsupported`, `awaiting naming/authority/requirement decision`, `candidate incomplete/materialized`, `validation pending/failed/passed`, `version approved`, `archive pending/organized`, `anti-drift enforced/limited`, and `remote recovery declined/unavailable/pending/verified`.
 
-A successful governance cycle requires one clearly named complete candidate, one approved active PRD, every unresolved issue carried forward, applicable checks passing, version references consistent, and older versions visibly non-authoritative. Archival, remote publication, Trash, and reclaimed space are independent outcomes and must never be implied by version approval.
+A successful governance cycle requires one clearly named complete current version, one approved active PRD, every unresolved issue carried forward, applicable checks passing, version references consistent, and every predecessor version moved into the authorized archive as visibly non-authoritative history. Version approval must precede archival but does not prove the moves occurred. Remote publication, Trash, and reclaimed space remain independent outcomes and must never be implied by version approval or archival.

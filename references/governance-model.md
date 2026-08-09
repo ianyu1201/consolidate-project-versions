@@ -118,6 +118,8 @@ A default exclusion such as `node_modules` is a discovery hint, not proof of reg
 
 An archive directory changes authority and organization, not disk usage. Verify manifests and relative/path-dependent links after any authorized move.
 
+Complete predecessor archival is part of a successful governance cycle. Include the exact source and archive destination of every predecessor version in the authorized write proposal. Only after the new candidate becomes the approved current version, move every predecessor in the governed series into the archive. Thus, when V4 replaces V3, V1, V2, and V3 all become archived, non-authoritative history and only V4 remains active outside the archive. Preserve original version names and verify each move. An unclassified, unauthorized, failed, or incomplete move keeps the state `archive pending`; never archive predecessors early while the candidate is still draft or unapproved.
+
 Use retention windows only to identify candidates. Before moving a target to Trash:
 
 1. resolve it without following symlinks;
@@ -150,7 +152,7 @@ Offer a destination once and accept a decline. Never auto-create, publish, commi
 | Issues | Every prior issue is verified-closed, carried forward, or dispositioned with evidence |
 | Candidate | A non-overwriting staged copy matches its manifest and contains all required reproducible inputs |
 | Code | Requirement and reverse-scope checks pass; applicable safe commands pass |
-| Archive | Historical versions are non-authoritative and exact moves plus link checks are complete |
+| Archive | Every predecessor version in the governed series is non-authoritative, moved to the authorized archive, and verified with exact move and link checks |
 | Anti-drift | Existing AI entrypoint routes to current PRD, or limitation is reported |
 | Remote | User declined with known risk, or fresh recovery matches manifests |
 | Storage | Candidate paths are reported until user-authorized Trash and post-action measurement occur |
