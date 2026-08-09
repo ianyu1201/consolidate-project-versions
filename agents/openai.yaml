@@ -1,0 +1,7 @@
+interface:
+  display_name: "项目版本整合治理"
+  short_description: "沿用现有命名，安全整合 PRD、问题清单与完整代码版本"
+  default_prompt: "使用 $consolidate-project-versions 先只读盘点现有版本、命名、PRD、问题和代码并提出治理方案；仅在我明确授权后创建或移动内容，且不自动上传或永久删除。"
+
+policy:
+  allow_implicit_invocation: false
