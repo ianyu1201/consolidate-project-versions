@@ -122,6 +122,16 @@ class _ValidatedRoot(type(Path())):
         if type(Path()).__init__ is not object.__init__:
             super().__init__(path)
 
+    def with_segments(self, *pathsegments: Path | str) -> Path:
+        """Return ordinary paths for descendants on Python 3.12+.
+
+        The trusted stat belongs only to the validated root.  Propagating this
+        subclass through ``/`` would make pathlib feed child path segments into
+        the snapshot constructor on newer Python versions.
+        """
+
+        return Path(*pathsegments)
+
 
 class HashStabilityError(OSError):
     """A hash was read from a descriptor whose metadata was not stable."""
