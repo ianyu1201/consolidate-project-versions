@@ -110,6 +110,18 @@ class _ValidatedRoot(type(Path())):
         value._trusted_stat = trusted_stat
         return value
 
+    def __init__(
+        self,
+        path: Path | str,
+        trusted_stat: os.stat_result,
+    ) -> None:
+        # Python 3.13 moved concrete Path parsing into ``__init__``.  Older
+        # versions inherit ``object.__init__`` and must not receive arguments.
+        # Accept the trusted snapshot in both cases, but only forward the path
+        # when the runtime provides a real pathlib initializer.
+        if type(Path()).__init__ is not object.__init__:
+            super().__init__(path)
+
 
 class HashStabilityError(OSError):
     """A hash was read from a descriptor whose metadata was not stable."""
