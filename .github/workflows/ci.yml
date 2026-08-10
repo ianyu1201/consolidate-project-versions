@@ -1,0 +1,66 @@
+name: Skill CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skill-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate skill (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13"]
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Validate Skill metadata and eval JSON
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          skill = Path("SKILL.md").read_text(encoding="utf-8")
+          assert skill.startswith("---\n"), "SKILL.md must start with YAML frontmatter"
+          frontmatter = skill.split("---", 2)[1]
+          assert "name: consolidate-project-versions" in frontmatter
+          assert "description:" in frontmatter
+
+          agent = Path("agents/openai.yaml").read_text(encoding="utf-8")
+          assert "$consolidate-project-versions" in agent
+          assert "display_name:" in agent and "short_description:" in agent
+          assert Path("LICENSE").read_text(encoding="utf-8").startswith("MIT License")
+
+          for path in (Path("evals/scenarios.json"), Path("evals/trigger-cases.json")):
+              json.loads(path.read_text(encoding="utf-8"))
+          PY
+
+      - name: Compile scripts
+        run: |
+          python -B -m py_compile \
+            scripts/audit_versions.py \
+            scripts/test_audit_versions.py
+
+      - name: Run unit tests
+        run: python -B -m unittest discover -s scripts -p 'test_*.py' -v
+
+      - name: Smoke-test command interface
+        run: python -B scripts/audit_versions.py --help >/dev/null
