@@ -8,13 +8,15 @@
 4. Complete candidate contract
 5. Requirements, code, and issues
 6. Regenerable and sensitive data
-7. Archive, Trash, and storage
+7. Numbered lifecycle archive and storage
 8. Optional remote recovery
 9. Closure matrix
 
 ## 1. Naming and lifecycle
 
 Treat names as project data. Inventory folder names, filenames, version metadata, tags, language, and chronology before generating anything. Common patterns such as `V1/V2/V3` are examples, never defaults. Do not guess semantic-version bump type or lexical-sort names such as `V9` and `V10` without supporting evidence.
+
+Resolve five distinct roots before writes: `workspace_root`, `active_version_root`, `archive_root`, `repo_root`, and `staging_root`. Classify the project as `complete-snapshot`, `numbered-lifecycle`, or project-defined. A release-document folder is not a complete project version.
 
 Keep these states separate:
 
@@ -74,6 +76,8 @@ A candidate is safe to materialize only when:
 
 Never represent a branch, patch, partial tree, failed copy, or destination merged with prior content as a complete new version. Do not duplicate nested `.git` directories by default; decide repository topology explicitly.
 
+When an `ai-project-delivery-orchestrator` flow owns lifecycle coordination, return control after safe materialization. The handoff includes all five roots, topology, current/candidate identities, source lineage, governance-cycle identity, PRD status, and validation plan. The orchestrator owns development chats and independent acceptance; this Skill resumes for conformance reconciliation, version approval state, and archival. A direct invocation may implement authorized gaps, but two coordinators must never write the candidate concurrently.
+
 ## 5. Requirements, code, and issues
 
 Validate both directions internally:
@@ -110,23 +114,19 @@ Classify content by evidence:
 | Databases, uploads, user/runtime data | Separately protected handling | Never assume Git recovery |
 | Unknown content | Preserve until classified | Ineligible for removal |
 
-Do not force a universal dependency directory. Module resolution, native binaries, lockfiles, toolchains, and build flags can invalidate sharing. Report verified generated subdirectories separately so the user can remove them without Trashing an entire historical version containing unique data.
+Do not force a universal dependency directory. Module resolution, native binaries, lockfiles, toolchains, and build flags can invalidate sharing. Report verified generated subdirectories separately so the user can make a manual cleanup decision without discarding an entire historical version containing unique data. The Skill does not perform the cleanup.
 
 A default exclusion such as `node_modules` is a discovery hint, not proof of regenerability. Confirm dependency declarations, lockfiles, toolchain constraints, project scripts, and any unique files through an included scan or separate project-specific evidence before treating the subtree as a storage candidate.
 
-## 7. Archive, Trash, and storage
+## 7. Numbered lifecycle archive and storage
 
-An archive directory changes authority and organization, not disk usage. Verify manifests and relative/path-dependent links after any authorized move.
+An archive directory changes authority and organization, not disk usage. Verify manifests and relative/path-dependent links after any authorized move. Reuse existing archive naming. With no project convention, propose the project's language equivalent of `90_历史归档`; the `90_` prefix means last-in-reading-order and non-authoritative history, not a forced universal spelling.
 
-Use retention windows only to identify candidates. Before moving a target to Trash:
+Complete predecessor archival is part of a successful governance cycle. Include the exact source and archive destination of every predecessor version in the authorized write proposal. Only after the new candidate becomes the approved current version, move every predecessor in the governed series into the archive. Thus, when V4 replaces V3, V1, V2, and V3 all become archived, non-authoritative history and only V4 remains active outside the archive. Preserve original version names and verify each move. An unclassified, unauthorized, failed, or incomplete move keeps the state `archive pending`; never archive predecessors early while the candidate is still draft or unapproved.
 
-1. resolve it without following symlinks;
-2. reject current/candidate versions, broad roots, archive parent, mount points, and paths outside confirmed scope;
-3. account for unique, ignored, untracked, LFS, submodule, secret, database, upload, and runtime data;
-4. show exact target, logical/allocated size, recovery evidence, and consequence;
-5. require immediate target-specific confirmation;
-6. move to operating-system Trash without permanent deletion or emptying Trash;
-7. measure afterward before claiming reclaimed space.
+In `complete-snapshot` topology, one complete current version remains active outside the archive and all predecessors live beneath the archive root. In `numbered-lifecycle` topology, materialize the complete candidate as an isolated worktree/staging from the approved Git baseline rather than a second permanent active source tree; after approval, use the project's authorized Git integration policy to establish the single active code path in the engineering area. Keep current PRD/design material in their numbered lifecycle areas; move superseded version material beneath `90_历史归档/<version>`; and retain historical code through verified Git fixed points or explicitly approved complete snapshots. A branch or worktree alone is never approval or completeness evidence.
+
+The Skill may report logical and allocated estimates, generated-data paths, and recovery limitations. It never moves content to Trash and never deletes. A user who wants space back manually removes selected archived content outside this Skill after considering recovery evidence.
 
 ## 8. Optional remote recovery
 
@@ -150,9 +150,9 @@ Offer a destination once and accept a decline. Never auto-create, publish, commi
 | Issues | Every prior issue is verified-closed, carried forward, or dispositioned with evidence |
 | Candidate | A non-overwriting staged copy matches its manifest and contains all required reproducible inputs |
 | Code | Requirement and reverse-scope checks pass; applicable safe commands pass |
-| Archive | Historical versions are non-authoritative and exact moves plus link checks are complete |
+| Archive | Every predecessor version in the governed series is non-authoritative, moved to the authorized archive, and verified with exact move and link checks |
 | Anti-drift | Existing AI entrypoint routes to current PRD, or limitation is reported |
 | Remote | User declined with known risk, or fresh recovery matches manifests |
-| Storage | Candidate paths are reported until user-authorized Trash and post-action measurement occur |
+| Storage | Regenerable, sensitive, unknown, and archived content are classified without deletion or reclaimed-space claims |
 
 Incomplete scans, unsupported capabilities, ambiguous names, draft PRDs, unresolved authority, partial folders, unsafe command targets, failed checks, and pending recovery remain incomplete.

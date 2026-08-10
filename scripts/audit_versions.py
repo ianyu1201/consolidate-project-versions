@@ -110,6 +110,28 @@ class _ValidatedRoot(type(Path())):
         value._trusted_stat = trusted_stat
         return value
 
+    def __init__(
+        self,
+        path: Path | str,
+        trusted_stat: os.stat_result,
+    ) -> None:
+        # Python 3.13 moved concrete Path parsing into ``__init__``.  Older
+        # versions inherit ``object.__init__`` and must not receive arguments.
+        # Accept the trusted snapshot in both cases, but only forward the path
+        # when the runtime provides a real pathlib initializer.
+        if type(Path()).__init__ is not object.__init__:
+            super().__init__(path)
+
+    def with_segments(self, *pathsegments: Path | str) -> Path:
+        """Return ordinary paths for descendants on Python 3.12+.
+
+        The trusted stat belongs only to the validated root.  Propagating this
+        subclass through ``/`` would make pathlib feed child path segments into
+        the snapshot constructor on newer Python versions.
+        """
+
+        return Path(*pathsegments)
+
 
 class HashStabilityError(OSError):
     """A hash was read from a descriptor whose metadata was not stable."""

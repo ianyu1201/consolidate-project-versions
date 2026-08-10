@@ -60,6 +60,18 @@ class AuditVersionsTests(unittest.TestCase):
         with self.assertRaises(audit_versions.RootError):
             audit_versions.scan(link)
 
+    def test_validated_root_preserves_trusted_snapshot(self) -> None:
+        validated = audit_versions.validate_root(self.root)
+        self.assertIsInstance(validated, Path)
+        self.assertEqual(validated, self.root.absolute())
+        self.assertEqual(
+            audit_versions._identity(validated._trusted_stat),
+            audit_versions._identity(self.root.lstat()),
+        )
+        derived = validated.with_segments(validated, "child")
+        self.assertEqual(type(derived), type(Path()))
+        self.assertEqual(derived, self.root.absolute() / "child")
+
     def test_symlink_is_recorded_and_not_followed(self) -> None:
         self._require_safe_scan()
         self._require_symlink_support()

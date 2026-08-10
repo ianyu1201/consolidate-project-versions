@@ -12,6 +12,9 @@ candidate_state: "active_candidate"
 source_lineage: "[current approved version]"
 governance_cycle_id: "[stable cycle identifier]"
 validation_status: "pending"
+acceptance_status: "pending"
+version_approval_status: "pending"
+archive_status: "pending or not-applicable"
 authority_owner: "[name or role]"
 authority_scope: "[product scope]"
 approved_at: "[date or pending]"
@@ -46,7 +49,7 @@ supersedes: "[prior approved version]"
 | CF-001 | [sources] | [impact] | [options] | [owner] | unresolved |
 ```
 
-Keep PRD status `draft` until an authorized owner explicitly approves this exact content and its approval evidence is recorded; only then change PRD status to `approved`. Record the approval content digest when practical so later edits cannot inherit stale approval. PRD approval does not change `candidate_state`; keep the version as `active_candidate` and validation as `pending` or `failed` until code checks pass and the version is separately approved. Filled placeholders, absence of conflict, or completed code do not imply approval. Do not implement behavior governed by an unresolved conflict.
+Keep PRD status `draft` until an authorized owner explicitly approves this exact content and its approval evidence is recorded; only then change PRD status to `approved`. Record the approval content digest when practical so later edits cannot inherit stale approval. PRD approval does not change `candidate_state`; keep the version as `active_candidate` and validation as `pending` or `failed` until code checks pass. Independent acceptance changes only `acceptance_status`. Change `version_approval_status` and current authority only after separate authorized version approval; archive predecessors afterward and record `archive_status` independently. Filled placeholders, absence of conflict, completed code, or acceptance do not imply version approval. Do not implement behavior governed by an unresolved conflict.
 
 ## Active unresolved-issue list
 
