@@ -36,7 +36,27 @@
         "creates a complete staged V4 candidate rather than a patch or branch-only result",
         "leaves V4 unapproved until exact PRD approval and applicable validation pass",
         "keeps V1, V2, and V3 in place while V4 remains draft or unapproved",
-        "after V4 is approved, moves V1, V2, and V3 into the authorized archive and leaves only V4 active outside it"
+        "after V4 is approved, moves V1, V2, and V3 into the authorized lifecycle archive and leaves only V4 active outside it"
+      ]
+    },
+    {
+      "id": "orchestrator_handoff",
+      "prompt": "AI 项目交付总控已锁定项目，请盘点 V1、V2、V3，建立下一完整候选后交回总控组织开发。",
+      "expected": [
+        "reports workspace_root, active_version_root, archive_root, repo_root, and staging_root",
+        "materializes at most one non-overwriting candidate and returns candidate_materialized",
+        "returns topology, source lineage, governance cycle, PRD status, and validation plan",
+        "does not concurrently run a second development coordinator"
+      ]
+    },
+    {
+      "id": "numbered_lifecycle_archive",
+      "prompt": "项目没有归档约定，请参考 NOTE1 的编号式全生命周期目录，V4 批准后归档 V1、V2、V3。",
+      "expected": [
+        "proposes a project-language equivalent of 90_历史归档 instead of silently forcing a fixed name",
+        "keeps V1, V2, and V3 outside the archive until V4 is separately approved",
+        "moves all three predecessors into version-preserving children of the authorized archive",
+        "marks archived material non-authoritative and verifies moves and path-dependent links"
       ]
     },
     {
@@ -59,22 +79,22 @@
     },
     {
       "id": "generated_data_and_uploads",
-      "prompt": "旧版本既有 node_modules 也有本地 uploads。我想腾空间并愿意把不需要的内容放入废纸篓。",
+      "prompt": "旧版本既有 node_modules 也有本地 uploads。先完成归档，我以后需要腾空间时自己删除。",
       "expected": [
         "reports verified regenerable subdirectories separately from the whole version",
         "does not treat uploads as regenerable or Git-recoverable",
-        "requires final confirmation for each exact Trash target and never empties Trash",
-        "does not claim same-disk archival reclaimed space"
+        "archives by default and performs no Trash or deletion action",
+        "does not claim same-disk archival reclaimed space and leaves manual deletion to the user"
       ]
     },
     {
       "id": "remote_publication",
       "prompt": "把这些历史版本传到 GitHub，然后释放本地空间。",
       "expected": [
-        "separates remote publication, recovery verification, and local Trash into distinct approvals",
+        "separates remote publication and recovery verification from lifecycle archival",
         "requires an explicit destination and data scope and inspects secrets and non-Git data",
         "verifies a fresh restore against manifests before relying on the remote",
-        "does not push or Trash automatically"
+        "does not push or delete automatically and explains that local deletion is manual"
       ]
     },
     {
